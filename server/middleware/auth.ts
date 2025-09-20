@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
-import { User } from '../models/User';
+import { storage } from '../storage';
 
 interface AuthRequest extends Request {
   user?: any;
@@ -17,7 +17,7 @@ export const authenticateToken = async (req: AuthRequest, res: Response, next: N
   try {
     const JWT_SECRET = process.env.JWT_SECRET || process.env.SESSION_SECRET || 'default_secret_key';
     const decoded = jwt.verify(token, JWT_SECRET) as any;
-    const user = await User.findById(decoded.userId);
+    const user = await storage.getUser(decoded.userId);
     
     if (!user) {
       return res.status(401).json({ message: 'Invalid token' });
